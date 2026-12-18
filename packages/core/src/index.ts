@@ -27,10 +27,7 @@ export class AirRuntime {
 
   async getCapabilities() {
     const info = await this.adapter.getInfo();
-    return {
-      ...info,
-      liveControlEnabled: info.liveControlEnabled && this.policy.liveControlEnabled
-    };
+    return { ...info, liveControlEnabled: info.liveControlEnabled && this.policy.liveControlEnabled };
   }
 
   async execute(operation: DesktopOperation, options: ExecuteOptions = {}): Promise<OperationResult> {
@@ -42,19 +39,15 @@ export class AirRuntime {
     if (!info.capabilities.includes(capability)) {
       return { ok: false, executionId, dryRun, error: { code: "NOT_SUPPORTED", message: `Adapter does not support ${capability}` } };
     }
-
     if (operation.kind === "keyboard.type" && operation.text.length > this.policy.maxTextLength) {
       return { ok: false, executionId, dryRun, error: { code: "INVALID_ARGUMENT", message: "Text exceeds the configured length limit" } };
     }
-
     if (dryRun) {
       return { ok: true, executionId, dryRun: true, data: { plannedOperation: operation, note: "No desktop action was performed." } };
     }
-
     if (!this.policy.liveControlEnabled || !info.liveControlEnabled) {
       return { ok: false, executionId, dryRun: false, error: { code: "POLICY_DENIED", message: "Live control is disabled by trusted local policy." } };
     }
-
     if (this.policy.requireConsentForLiveControl && !options.consentGranted) {
       return { ok: false, executionId, dryRun: false, error: { code: "PERMISSION_REQUIRED", message: "Explicit local consent is required." } };
     }
@@ -62,13 +55,7 @@ export class AirRuntime {
     const timeoutMs = Math.min(options.timeoutMs ?? this.policy.maxExecutionMs, this.policy.maxExecutionMs);
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
-    const context: ExecutionContext = {
-      executionId,
-      dryRun: false,
-      deadline: Date.now() + timeoutMs,
-      signal: controller.signal
-    };
-
+    const context: ExecutionContext = { executionId, dryRun: false, deadline: Date.now() + timeoutMs, signal: controller.signal };
     try {
       return await this.adapter.execute(operation, context);
     } catch (error) {
@@ -85,33 +72,20 @@ export class AirRuntime {
 export class MockAdapter implements DesktopAdapter {
   async getInfo(): Promise<AdapterInfo> {
     return {
-      id: "air-mock",
-      platform: "mock",
-      version: "0.1.0",
+      id: "air-mock", platform: "mock", version: "0.1.0",
       capabilities: ["screen.capture", "ui.inspect", "pointer.move", "pointer.click", "pointer.scroll", "keyboard.type", "keyboard.press", "window.list", "window.focus", "app.launch"],
       liveControlEnabled: false
     };
   }
-
   async execute(operation: DesktopOperation, context: ExecutionContext): Promise<OperationResult> {
-    return {
-      ok: true,
-      executionId: context.executionId,
-      dryRun: context.dryRun,
-      data: { adapter: "mock", acceptedOperation: operation, simulated: true }
-    };
+    return { ok: true, executionId: context.executionId, dryRun: context.dryRun, data: { adapter: "mock", acceptedOperation: operation, simulated: true } };
   }
 }
 
-interface AdapterEnvelope<T> {
-  ok: boolean;
-  data?: T;
-  error?: string;
-}
+interface AdapterEnvelope<T> { ok: boolean; data?: T; error?: string }
 
 export class WindowsProcessAdapter implements DesktopAdapter {
   private readonly executable: string;
-
   constructor(executable = process.env.AIR_WINDOWS_ADAPTER_PATH ??
     resolve(process.cwd(), "adapters/windows/target/release/air-windows-adapter.exe")) {
     this.executable = executable;
@@ -121,13 +95,11 @@ export class WindowsProcessAdapter implements DesktopAdapter {
     if (!existsSync(this.executable)) {
       throw new Error(`Windows adapter executable not found: ${this.executable}. Build it with cargo build --release in adapters/windows.`);
     }
-    return execFileSync(this.executable, args, {
-      input,
-      encoding: "utf8",
-      timeout: 10_000,
-      windowsHide: true,
-      env: process.env
-    }).trim();
+    const options = {
+      encoding: "utf8" as const, timeout: 10_000, windowsHide: true, env: process.env,
+      ...(input === undefined ? {} : { input })
+    };
+    return execFileSync(this.executable, args, options).trim();
   }
 
   async getInfo(): Promise<AdapterInfo> {
@@ -158,9 +130,5 @@ export function createDefaultAdapter(): DesktopAdapter {
 }
 
 export function createDefaultPolicy(): PolicyConfig {
-  return {
-    ...DEFAULT_POLICY,
-    liveControlEnabled: process.env.AIR_ENABLE_LIVE_CONTROL === "true",
-    requireConsentForLiveControl: true
-  };
+  return { ...DEFAULT_POLICY, liveControlEnabled: process.env.AIR_ENABLE_LIVE_CONTROL === "true", requireConsentForLiveControl: true };
 }
