@@ -2,15 +2,15 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
-import { AirRuntime, MockAdapter } from "@air-universal/core";
+import { AirRuntime, createDefaultAdapter, createDefaultPolicy } from "@air-universal/core";
 import type { DesktopOperation } from "@air-universal/protocol";
 
 const server = new McpServer({ name: "air-universal-mcp", version: "0.1.0" });
-const runtime = new AirRuntime(new MockAdapter());
+const runtime = new AirRuntime(createDefaultAdapter(), createDefaultPolicy());
 
 server.tool(
   "air_get_capabilities",
-  "Discover the platform adapter and the desktop operations it actually supports.",
+  "Discover the active desktop adapter and only the operations it currently implements.",
   {},
   async () => ({
     content: [{ type: "text", text: JSON.stringify(await runtime.getCapabilities(), null, 2) }]
@@ -19,7 +19,7 @@ server.tool(
 
 server.tool(
   "air_execute",
-  "Validate and execute one desktop operation. Dry-run is the default; this bootstrap currently uses a mock adapter and performs no real desktop actions.",
+  "Execute one supported desktop operation. Dry-run defaults to true. Live control additionally requires local policy and local consent configuration.",
   {
     operation: z.enum([
       "screen.capture", "ui.inspect", "pointer.move", "pointer.click", "pointer.scroll",
@@ -30,7 +30,8 @@ server.tool(
   },
   async ({ operation, payload, dryRun }) => {
     const candidate = { kind: operation, ...payload } as DesktopOperation;
-    const result = await runtime.execute(candidate, { dryRun });
+    const localConsent = process.env.AIR_LOCAL_CONSENT === "true";
+    const result = await runtime.execute(candidate, { dryRun, consentGranted: localConsent });
     return {
       content: [{ type: "text", text: JSON.stringify(result, null, 2) }],
       isError: !result.ok
