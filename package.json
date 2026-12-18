@@ -1,0 +1,21 @@
+{
+  "name": "air-universal-mcp",
+  "version": "0.1.0",
+  "private": false,
+  "description": "Cross-platform desktop automation exposed through MCP",
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20.11.0" },
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "dev:server": "npm run dev -w @air-universal/mcp-server"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "tsx": "^4.19.2",
+    "@types/node": "^22.10.2"
+  }
+}
