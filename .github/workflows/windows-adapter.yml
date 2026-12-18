@@ -1,0 +1,21 @@
+name: Windows adapter
+
+on:
+  push:
+    paths:
+      - "adapters/windows/**"
+      - ".github/workflows/windows-adapter.yml"
+  pull_request:
+    paths:
+      - "adapters/windows/**"
+      - ".github/workflows/windows-adapter.yml"
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build Windows adapter
+        working-directory: adapters/windows
+        run: cargo check --all-targets
