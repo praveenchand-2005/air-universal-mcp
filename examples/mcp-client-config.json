@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "air-universal": {
+      "command": "node",
+      "args": ["./packages/server/dist/index.js"]
+    }
+  }
+}
