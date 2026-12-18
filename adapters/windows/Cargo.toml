@@ -1,0 +1,22 @@
+[package]
+name = "air-windows-adapter"
+version = "0.1.0"
+edition = "2021"
+description = "Native Windows adapter for AIR Universal MCP"
+license = "MIT"
+
+[[bin]]
+name = "air-windows-adapter"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = [
+  "Win32_Foundation",
+  "Win32_UI_WindowsAndMessaging",
+  "Win32_UI_Input",
+  "Win32_UI_Input_KeyboardAndMouse"
+] }
