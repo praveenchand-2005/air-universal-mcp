@@ -1,0 +1,24 @@
+name: Windows adapter release artifact
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build release executable
+        working-directory: adapters/windows
+        run: cargo build --release
+      - name: Upload adapter executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: air-windows-adapter-windows-x64
+          path: adapters/windows/target/release/air-windows-adapter.exe
+          if-no-files-found: error
+          retention-days: 30
