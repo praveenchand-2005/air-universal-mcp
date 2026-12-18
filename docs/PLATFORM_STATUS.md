@@ -2,11 +2,15 @@
 
 This file is the source of truth for implemented platform support.
 
-| Platform | Adapter status | Notes |
+| Platform | Adapter status | Implemented capabilities |
 |---|---|---|
-| Mock | Planned | Used for protocol tests and dry-run development |
-| Windows | Planned | Native implementation to be evaluated against Windows Graphics Capture, UI Automation, and Win32 input APIs |
-| macOS | Planned | Accessibility and screen-recording permissions required |
-| Linux | Planned | Desktop session and compositor determine available capture/input APIs |
+| Mock | Available | Protocol simulation and dry-run testing |
+| Windows | Early implementation; CI compile check added | Pointer move/click, Unicode typing, key presses, top-level window listing and focus |
+| macOS | Planned | Not implemented |
+| Linux | Planned | Not implemented |
 
-No native adapter is declared production-ready at repository bootstrap. Update this table only after implementation and tests on the target platform. Distinguish compile tests from real desktop integration tests.
+## Windows limitations
+
+Windows adapter currently lacks screenshot capture, OCR, full UI Automation inspection, scrolling, app launch, and a global emergency stop. The adapter has a CI compile check, but real desktop integration testing on a user's Windows session has not yet been completed.
+
+Do not mark an adapter production-ready based only on a successful compile. Require integration tests on the target operating system and document the exact OS versions tested.
