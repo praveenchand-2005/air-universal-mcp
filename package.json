@@ -6,10 +6,10 @@
   "license": "MIT",
   "type": "module",
   "engines": { "node": ">=20.11.0" },
-  "workspaces": ["packages/*"],
+  "workspaces": ["packages/protocol", "packages/core", "packages/server"],
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "build": "npm run build -w @air-universal/protocol && npm run build -w @air-universal/core && npm run build -w @air-universal/mcp-server",
+    "typecheck": "npm run typecheck -w @air-universal/protocol && npm run typecheck -w @air-universal/core && npm run typecheck -w @air-universal/mcp-server",
     "test": "npm run test --workspaces --if-present",
     "dev:server": "npm run dev -w @air-universal/mcp-server"
   },
