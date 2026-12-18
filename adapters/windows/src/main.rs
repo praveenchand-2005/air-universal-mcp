@@ -15,7 +15,7 @@ enum Operation {
     #[serde(rename = "window.list")]
     WindowList,
     #[serde(rename = "window.focus")]
-    WindowFocus { window_id: isize },
+    WindowFocus { #[serde(rename = "windowId")] window_id: isize },
 }
 
 fn left_button() -> String { "left".into() }
@@ -37,7 +37,7 @@ fn failure(message: impl Into<String>) -> String {
 #[cfg(windows)]
 mod native {
     use super::*;
-    use std::mem::{size_of, zeroed};
+    use std::mem::size_of;
     use windows_sys::Win32::{
         Foundation::{BOOL, HWND, LPARAM},
         UI::{
